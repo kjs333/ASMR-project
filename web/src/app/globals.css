@@ -1,0 +1,106 @@
+/* 색과 글꼴은 docs/design.md 를 따른다. */
+:root {
+  --night: #2b3040; /* 쪽빛 밤: 기본 바탕 */
+  --night-sky: #353b4c; /* 밤하늘: 창과 버튼의 바탕 */
+  --slate: #4a5163; /* 회청: 테두리, 마우스를 올렸을 때의 바탕 */
+  --paper: #ede0cd; /* 달빛 종이: 글자 */
+  --dim: #b9b0a2; /* 흐린 달빛: 보조 글자 */
+  --moon: #eec993; /* 달: 강조 */
+  --persimmon: #c9774a; /* 감빛: 삭제에만 */
+  --shadow: #1f2330; /* 종이가 겹친 그림자 */
+  /* 아주 옅은 한지 결 */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.93 0 0 0 0 0.88 0 0 0 0 0.8 0 0 0 1.1 -0.42'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--night) var(--grain);
+  color: var(--paper);
+  font-family: var(--font-dodum), 'Malgun Gothic', sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+  font-weight: 400;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+.sub {
+  color: var(--dim);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* 키보드로 옮겨 다닐 때만 지금 있는 자리를 보여 준다. */
+:focus-visible {
+  outline: 2px solid var(--moon);
+  outline-offset: 2px;
+}
+
+/* 버튼: 가위로 자른 종이처럼 모서리를 2px 만 둥글린다. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--slate);
+  border-radius: 2px;
+  background: var(--night-sky);
+  color: var(--paper);
+  box-shadow: 0 2px 0 var(--shadow);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover:not(:disabled) {
+  background: var(--slate);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.btn[aria-pressed='true'] {
+  border-color: var(--moon);
+  box-shadow: 0 0 0 1px var(--moon), 0 2px 0 var(--shadow);
+}
+.btn-primary {
+  border-color: var(--moon);
+  background: var(--moon);
+  color: var(--night);
+}
+.btn-primary:hover:not(:disabled) {
+  background: #f3d5a8;
+  border-color: #f3d5a8;
+}
+.btn-danger {
+  border-color: var(--persimmon);
+  background: transparent;
+  color: var(--persimmon);
+  box-shadow: none;
+}
+.btn-danger:hover:not(:disabled) {
+  background: var(--persimmon);
+  color: var(--night);
+}

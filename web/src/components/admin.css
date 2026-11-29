@@ -1,0 +1,172 @@
+/* 관리 화면. 색과 버튼은 사이트와 같은 것을 쓴다. */
+
+.admin {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 24px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.admin-login {
+  max-width: 360px;
+  padding-top: 72px;
+}
+.admin-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.admin-title {
+  font-family: var(--font-batang), serif;
+  font-weight: 700;
+  font-size: 22px;
+}
+.admin h2 {
+  font-size: 17px;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.admin-message {
+  padding: 10px 12px;
+  border: 1px solid var(--slate);
+  border-radius: 2px;
+  background: var(--night-sky);
+}
+
+.admin-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.admin-editor {
+  padding: 16px;
+  border: 1px solid var(--slate);
+  border-radius: 2px;
+  background: var(--night-sky) var(--grain);
+  box-shadow: 0 2px 0 var(--shadow);
+}
+.admin-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.admin-form input:not([type='checkbox']):not([type='file']),
+.admin-form select {
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--slate);
+  border-radius: 2px;
+  background: var(--night);
+  color: var(--paper);
+}
+.admin-form input:disabled,
+.admin-form select:disabled {
+  opacity: 0.6;
+}
+.admin-form input[type='file'] {
+  font-size: 13px;
+  color: var(--dim);
+}
+.admin-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.admin-form .admin-check {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.admin-check input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--moon);
+}
+.admin-note {
+  padding: 10px 12px;
+  border-left: 2px solid var(--moon);
+  background: var(--night);
+  color: var(--dim);
+  font-size: 13px;
+}
+.admin-preview {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px dashed var(--slate);
+  border-radius: 2px;
+  background: var(--night);
+}
+.admin-preview img {
+  width: auto;
+}
+
+.admin-group {
+  margin-bottom: 8px;
+}
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.admin-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--slate);
+  border-radius: 2px;
+  background: var(--night-sky);
+}
+.admin-list li.sub {
+  border-style: dashed;
+  background: none;
+}
+.admin-hidden .admin-thumb,
+.admin-hidden .admin-info {
+  opacity: 0.5;
+}
+.admin-thumb {
+  flex: none;
+  height: 54px;
+  border-radius: 2px;
+  background: var(--slate);
+}
+.admin-thumb-background {
+  width: 96px;
+  object-fit: cover;
+}
+.admin-thumb-object {
+  width: 54px;
+  padding: 4px;
+  object-fit: contain;
+}
+.admin-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.admin-info strong {
+  font-weight: 400;
+}
+
+@media (max-width: 640px) {
+  .admin-row {
+    grid-template-columns: 1fr;
+  }
+  .admin-list li {
+    flex-wrap: wrap;
+  }
+}

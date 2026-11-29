@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cat \"E:/Project/UseAI/AINativeCamp/Project_2nd_1125/.claude/hooks/prompt-log-reminder.txt\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

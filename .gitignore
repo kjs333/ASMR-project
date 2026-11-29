@@ -1,0 +1,22 @@
+# 비밀 값 (가격 API 열쇠, 관리자 비밀번호)
+.env
+.env.*
+
+# 원본 영상과 올릴 파일. 42GB라 깃에 올릴 수 없다
+/data/
+
+# 주제를 정하려고 만든 시험 페이지와 스크립트
+/spike/
+
+# 제출에 필요 없는 파일
+/docs/메뉴추천-기획.md
+/작업내역.txt
+/brainstorm.md
+
+# Claude Code의 개인 설정
+.claude/settings.local.json
+
+# 저절로 생기는 파일
+__pycache__/
+Thumbs.db
+.DS_Store

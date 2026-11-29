@@ -1,0 +1,677 @@
+/* 보기 화면과 편집 모드. 배치와 모양은 docs/design.md 의 5~7절을 따른다. */
+
+.app {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+/* ---------- 위 줄 ---------- */
+
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 56px;
+  padding: 0 24px;
+}
+.title {
+  font-family: var(--font-batang), serif;
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.hint {
+  white-space: nowrap;
+}
+.master {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.master-icon {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--paper);
+  pointer-events: none; /* 넓은 화면에서는 그림 기호일 뿐이다 */
+}
+.master-slider {
+  width: 120px;
+}
+
+/* ---------- 작업 공간 ---------- */
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 0px minmax(0, 1fr) 0px;
+  transition: grid-template-columns 240ms ease;
+}
+.app-editing .workspace {
+  grid-template-columns: 280px minmax(0, 1fr) 280px;
+}
+
+.stage-area {
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  margin: 4px 24px 32px;
+}
+
+.credit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.load-message {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+/* ---------- 풍경 영역: 언제나 16:9 ---------- */
+
+.stage {
+  position: relative;
+  container-type: size;
+  width: min(100cqw, 100cqh * 16 / 9);
+  height: min(100cqh, 100cqw * 9 / 16);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.stage-playable {
+  cursor: pointer;
+}
+.paper-shadow {
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 2px 0 var(--shadow));
+}
+.paper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.paper-outline {
+  outline: 1.5px dashed var(--slate);
+  outline-offset: -6px;
+}
+.bg-img,
+.bg-color {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.bg-img {
+  object-fit: cover;
+}
+.bg-selected {
+  position: absolute;
+  inset: 3px;
+  border: 2px solid var(--moon);
+  pointer-events: none;
+}
+
+/* 오브젝트: 가운데 자리와 높이를 풍경 영역에 대한 비율로 놓는다. */
+.obj,
+.hit {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+.obj {
+  pointer-events: none;
+}
+.art,
+.art-body {
+  position: relative;
+  height: 100%;
+}
+.art-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.art-frame-first {
+  position: relative;
+  display: block;
+  width: auto;
+}
+.art-tool {
+  position: absolute;
+}
+.art-tool img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 편집 모드에서 누르고 끄는 자리 */
+.hits {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.hit {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.hit:active {
+  cursor: grabbing;
+}
+.hit-sizer {
+  display: block;
+  width: auto;
+  height: 100%;
+  visibility: hidden;
+}
+.sel-box {
+  position: absolute;
+  inset: -4px;
+  border: 1.5px dashed var(--paper);
+  outline: 1px solid var(--night); /* 밝은 그림 위에서도 점선이 보이게 한 겹 더 둔다 */
+  pointer-events: none;
+}
+.sel-handle {
+  position: absolute;
+  width: 24px; /* 누를 수 있는 범위는 점보다 넓다 */
+  height: 24px;
+  margin: -12px;
+  touch-action: none;
+}
+.sel-handle::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.5px solid var(--night);
+  border-radius: 50%;
+  background: var(--moon);
+}
+.sel-tl { left: -4px; top: -4px; cursor: nwse-resize; }
+.sel-tr { right: -4px; top: -4px; cursor: nesw-resize; }
+.sel-bl { left: -4px; bottom: -4px; cursor: nesw-resize; }
+.sel-br { right: -4px; bottom: -4px; cursor: nwse-resize; }
+.sel-remove {
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--persimmon);
+  color: var(--night);
+  cursor: pointer;
+}
+
+/* 첫 방문 안내 */
+.guide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.guide-box {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.guide-box rect {
+  x: 1px;
+  y: 1px;
+  width: calc(100% - 2px);
+  height: calc(100% - 2px);
+  fill: none;
+  stroke: var(--slate);
+  stroke-width: 1.5;
+  stroke-dasharray: 8 8;
+}
+.guide-text {
+  position: relative;
+  font-family: var(--font-batang), serif;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.5;
+  text-align: center;
+}
+.guide-arrow {
+  --tip: 30px; /* 편집 버튼의 가운데가 오른쪽 끝에서 떨어진 거리 */
+  position: absolute;
+  top: -12px;
+  right: var(--tip);
+  width: max(60px, 50cqw - 124px - var(--tip));
+  height: max(40px, 50cqh - 30px);
+  pointer-events: none;
+}
+.guide-curve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.guide-head {
+  position: absolute;
+  top: -1px;
+  right: -6px;
+  overflow: visible;
+}
+.guide-arrow path {
+  fill: none;
+  stroke: var(--moon);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+/* ---------- 선택 창과 디테일 창 ---------- */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--night-sky) var(--grain);
+}
+.panel > * {
+  width: 280px; /* 창이 미끄러져 들어오는 동안 안의 내용이 찌그러지지 않게 한다 */
+}
+.panel-select {
+  box-shadow: 1px 0 0 var(--slate);
+}
+.panel-detail {
+  box-shadow: -1px 0 0 var(--slate);
+  align-items: flex-end;
+}
+.panel-title {
+  flex: none;
+  padding: 14px 16px 6px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 6px 16px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.panel-empty {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.group-name {
+  font-size: 15px;
+  margin-bottom: -8px;
+}
+.notice {
+  margin-bottom: -8px;
+}
+.grid {
+  display: grid;
+  gap: 8px;
+}
+.grid-bg {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid-obj {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid-full .cell {
+  opacity: 0.4;
+}
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.cell:disabled {
+  cursor: default;
+}
+.thumb {
+  display: block;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--slate);
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+}
+.thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.thumb-bg {
+  aspect-ratio: 16 / 9;
+}
+.thumb-bg img {
+  object-fit: cover;
+}
+.thumb-obj {
+  aspect-ratio: 1;
+  padding: 8px;
+}
+.thumb-obj img {
+  object-fit: contain;
+}
+/* 투명한 색 배경: 쪽빛 밤 바탕에 회청 빗금 */
+.thumb-clear {
+  background: repeating-linear-gradient(135deg, var(--night) 0 6px, var(--slate) 6px 7px);
+}
+.cell:hover:not(:disabled) .thumb {
+  outline-color: var(--dim);
+}
+.cell[aria-pressed='true'] .thumb {
+  outline-color: var(--moon);
+}
+.cell-name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  word-break: keep-all;
+}
+
+.detail-name {
+  font-size: 17px;
+  line-height: 1.4;
+}
+.detail-source {
+  margin-top: -14px;
+}
+.detail-remove {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+.field-label {
+  margin-bottom: -8px;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.swatch {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--slate);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.swatch[aria-pressed='true'] {
+  outline: 2px solid var(--moon);
+  outline-offset: 2px;
+}
+.swatch-extra {
+  display: flex;
+  gap: 8px;
+}
+.color-pick {
+  position: relative;
+}
+.color-pick input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* ---------- 막대 ---------- */
+
+.slider {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.slider-head,
+.slider-ends {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.slider input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.slider input[type='range']::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--moon) var(--fill), var(--slate) var(--fill));
+}
+.slider input[type='range']::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--moon) var(--fill), var(--slate) var(--fill));
+}
+.slider input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 1px solid var(--night);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.slider input[type='range']::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--night);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+/* ---------- 스위치 ---------- */
+
+.switch-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.switch-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.switch-head > span:first-child {
+  flex: 1;
+}
+.switch {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--slate);
+  cursor: pointer;
+}
+.switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--dim);
+  transition: transform 120ms ease;
+}
+.switch[aria-checked='true'] {
+  background: var(--moon);
+}
+.switch[aria-checked='true'] .switch-knob {
+  background: var(--night);
+  transform: translateX(16px);
+}
+
+/* ---------- 좁은 화면 ---------- */
+
+.sheet {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .topbar {
+    padding: 0 12px;
+    gap: 8px;
+  }
+  .title {
+    font-size: 18px;
+  }
+  .topbar-right {
+    gap: 8px;
+  }
+  .btn {
+    padding: 0 12px;
+  }
+  .hint {
+    display: none;
+  }
+  /* 전체 음량은 스피커 버튼으로 줄이고, 누르면 막대가 펼쳐진다. */
+  .master-icon {
+    pointer-events: auto;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--slate);
+    border-radius: 2px;
+    background: var(--night-sky);
+    cursor: pointer;
+  }
+  .master-slider {
+    display: none;
+    position: absolute;
+    top: 44px;
+    right: 0;
+    z-index: 5;
+    width: 180px;
+    padding: 12px;
+    border: 1px solid var(--slate);
+    border-radius: 2px;
+    background: var(--night-sky);
+    box-shadow: 0 2px 0 var(--shadow);
+  }
+  .master-open .master-slider {
+    display: flex;
+  }
+
+  .workspace,
+  .app-editing .workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .panel {
+    display: none;
+  }
+  .stage-area {
+    flex: 1;
+    margin: 4px 12px 32px;
+  }
+  .app-editing .stage-area {
+    flex: none;
+    height: calc((100vw - 24px) * 9 / 16);
+    margin: 4px 12px 12px;
+  }
+  .guide-text {
+    font-size: 17px;
+  }
+  .guide-arrow {
+    --tip: 26px;
+  }
+  .sheet {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--night-sky) var(--grain);
+    box-shadow: 0 -1px 0 var(--slate);
+  }
+  .tabs {
+    flex: none;
+    display: flex;
+    gap: 20px;
+    padding: 4px 16px 0;
+  }
+  .tabs button {
+    padding: 8px 2px 6px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--dim);
+    font-size: 17px;
+    cursor: pointer;
+  }
+  .tabs button[aria-selected='true'] {
+    border-bottom-color: var(--moon);
+    color: var(--paper);
+  }
+  .sheet .panel-body {
+    padding-top: 14px;
+  }
+  .grid-bg {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grid-obj {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 기기에서 움직임 줄이기를 켠 사람에게는 화면 전환을 바로 바꾼다. */
+@media (prefers-reduced-motion: reduce) {
+  .workspace,
+  .switch-knob {
+    transition: none;
+  }
+}
