@@ -56,7 +56,10 @@ const OBJECTS = [
     sound: { manual: { start: 225.95, length: 3.3, fadeOut: 1.4, filters: ['highpass=f=1300', 'highpass=f=1300', 'lowpass=f=8000'] } } },
   { id: 'bell', name: '범종', source: '지리산 화엄사 범종 타종', num: '15068173', frames: ['범종'], tool: '당목',
     baseHeight: 0.36, interval: 20, jitter: false, frameSeconds: 0.15,
-    sound: { hp: 0, k: 0.6, strike: 3, length: 14, fadeOut: 4, pick: 1 } }, // 0번은 영상 맨 끝이라 쓰지 않는다
+    // 0분 58초의 타종. 1분 8초부터 풍경 소리가 섞여서 9초만 쓴다. 100Hz 아래의 웅웅거림을 거르고,
+    // 종소리가 낮은 음이라 다른 소리에 묻힌다. 파일을 눌러서 키우지 않고, 이 조각만 최대 크기 가까이 두고
+    // 다른 소리를 6dB 낮춰 둔다(peak).
+    sound: { manual: { start: 58.87, length: 9, fadeOut: 3, peak: -3, filters: ['highpass=f=100', 'highpass=f=100'] } } },
   { id: 'moktak', name: '목탁', source: '내장산 학바위 산사 목탁 소리', num: '15076130', frames: ['목탁'], tool: '목탁채', rotate: 90,
     // 오른쪽으로 90도 돌려 넣는다. 돌리면 높이가 길어지므로 기본 크기를 0.13에서 0.2로 바꿔 보이는 크기를 지킨다.
     baseHeight: 0.2, interval: 1, jitter: false, frameSeconds: 0.15,
@@ -310,6 +313,10 @@ function measure(file, start, length, pre) {
   return { max: +max[1], mean: +mean[1] };
 }
 
+// 소리 파일의 크기 기준(dB). 범종이 묻히지 않게 2026-11-29 에 둘 다 6dB 낮췄다(전에는 -27, -3).
+const BG_MEAN = -33; // 배경: 평균 크기
+const OBJ_PEAK = -9; // 오브젝트: 가장 큰 순간의 크기. 조각마다 peak 로 따로 정할 수 있다
+
 function renderClip(file, out, start, length, o) {
   const pre = o.filters ?? (o.hp ? [`highpass=f=${o.hp}`] : []);
   const m = measure(file, start, length, pre);
@@ -376,7 +383,7 @@ async function main() {
         const start = pickBackground(env, 60);
         const dir = path.join(OUT, 'background', b.id);
         fs.mkdirSync(dir, { recursive: true });
-        const r = renderClip(file, path.join(dir, 'sound.mp3'), start, 60, { hp: 0, stereo: true, bitrate: '128k', targetMean: -27 });
+        const r = renderClip(file, path.join(dir, 'sound.mp3'), start, 60, { hp: 0, stereo: true, bitrate: '128k', targetMean: BG_MEAN });
         manifest.backgrounds[b.id] = { ...(manifest.backgrounds[b.id] || {}), id: b.id, name: b.name, source_title: b.name, sound: 'sound.mp3' };
         console.log(`배경 소리 ${b.id.padEnd(13)} 시작 ${fmt(start, 1)}초 길이 60초 조정 ${fmt(r.gain, 1)}dB ${(r.size / 1024).toFixed(0)}KB`);
       }
@@ -415,7 +422,7 @@ ${o.id}: 직접 지정한 구간`);
       if (analyzeOnly) { console.log(`  → 고름: 시작 ${fmt(start)}초 길이 ${fmt(length)}초 (${note})`); continue; }
       const dir = path.join(OUT, 'object', o.id);
       fs.mkdirSync(dir, { recursive: true });
-      const r = renderClip(file, path.join(dir, 'sound.mp3'), start, length, { hp: p.hp, filters: p.manual?.filters, stereo: false, bitrate: '96k', targetPeak: -3, fadeIn: 0.008, fadeOut });
+      const r = renderClip(file, path.join(dir, 'sound.mp3'), start, length, { hp: p.hp, filters: p.manual?.filters, stereo: false, bitrate: '96k', targetPeak: p.manual?.peak ?? OBJ_PEAK, fadeIn: 0.008, fadeOut });
       manifest.objects[o.id] = { ...(manifest.objects[o.id] || {}), id: o.id, name: o.name, source_title: o.source, sound: 'sound.mp3',
         sound_seconds: Math.round(length * 100) / 100 };
       console.log(`  → 저장: 시작 ${fmt(start)}초 길이 ${fmt(length)}초 조정 ${fmt(r.gain, 1)}dB ${(r.size / 1024).toFixed(0)}KB (${note})`);
