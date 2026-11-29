@@ -78,14 +78,32 @@
   min-height: 0;
   margin: 4px 24px 32px;
 }
-
-.credit {
+/* 보기 화면: 풍경 영역 위에 버튼 줄이 들어갈 자리를 비운다. 풍경 영역은 그만큼 작아진다. */
+.stage-area-view {
+  margin-bottom: 20px;
+  padding-top: 44px;
+}
+.stage-wrap {
+  position: relative;
+  display: grid;
+}
+.stage-bar {
   position: absolute;
-  left: 0;
   right: 0;
-  bottom: 8px;
+  bottom: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  height: 44px;
+  white-space: nowrap;
+}
+
+/* 첫 화면 아래에 놓여서 스크롤을 내려야 보인다. */
+.credit {
+  padding: 20px 24px 28px;
+  box-shadow: 0 -1px 0 var(--slate);
   text-align: center;
-  pointer-events: none;
 }
 
 .load-message {
@@ -259,34 +277,28 @@
   stroke-width: 1.5;
   stroke-dasharray: 8 8;
 }
+.guide-note {
+  --tip: 30px; /* 편집 버튼의 가운데가 풍경 영역의 오른쪽 끝에서 떨어진 거리 */
+  position: absolute;
+  --inset: 20px; /* 문구가 풍경 영역의 가장자리에서 떨어진 거리 */
+  top: 10px;
+  right: var(--inset);
+  left: var(--inset);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
 .guide-text {
-  position: relative;
   font-family: var(--font-batang), serif;
   font-weight: 700;
   font-size: 20px;
   line-height: 1.5;
-  text-align: center;
+  text-align: right;
+  word-break: keep-all;
 }
 .guide-arrow {
-  --tip: 30px; /* 편집 버튼의 가운데가 오른쪽 끝에서 떨어진 거리 */
-  position: absolute;
-  top: -12px;
-  right: var(--tip);
-  width: max(60px, 50cqw - 124px - var(--tip));
-  height: max(40px, 50cqh - 30px);
-  pointer-events: none;
-}
-.guide-curve {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.guide-head {
-  position: absolute;
-  top: -1px;
-  right: -6px;
+  margin-right: calc(var(--tip) - var(--inset) - 8px); /* 화살표의 가운데를 편집 버튼의 가운데에 맞춘다 */
   overflow: visible;
 }
 .guide-arrow path {
@@ -295,7 +307,6 @@
   stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
 }
 
 /* ---------- 선택 창과 디테일 창 ---------- */
@@ -627,8 +638,12 @@
   .guide-text {
     font-size: 17px;
   }
-  .guide-arrow {
+  .guide-note {
     --tip: 26px;
+    --inset: 12px;
+  }
+  .stage-bar {
+    gap: 8px;
   }
   .sheet {
     flex: 1;

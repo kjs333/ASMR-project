@@ -157,41 +157,31 @@ export default function Studio() {
   const showVolume = editing || (playing && saved !== null);
   const showHint = !editing && !playing && saved !== null;
 
+  const master = showVolume && scene && (
+    <div className={`master${volumeOpen ? ' master-open' : ''}`}>
+      <button type="button" className="master-icon" aria-label="전체 음량" aria-expanded={volumeOpen} onClick={() => setVolumeOpen((v) => !v)}>
+        <IconSpeaker muted={scene.masterVolume === 0} />
+      </button>
+      <Slider label="전체 음량" hideLabel value={scene.masterVolume} onChange={setMasterVolume} className="master-slider" />
+    </div>
+  );
+
   return (
+    <>
     <div className={`app${editing ? ' app-editing' : ''}`}>
       <header className="topbar">
         <h1 className="title">자연의 소리 ASMR</h1>
-        <div className="topbar-right">
-          {showVolume && scene && (
-            <div className={`master${volumeOpen ? ' master-open' : ''}`}>
-              <button
-                type="button"
-                className="master-icon"
-                aria-label="전체 음량"
-                aria-expanded={volumeOpen}
-                onClick={() => setVolumeOpen((v) => !v)}
-              >
-                <IconSpeaker muted={scene.masterVolume === 0} />
-              </button>
-              <Slider label="전체 음량" hideLabel value={scene.masterVolume} onChange={setMasterVolume} className="master-slider" />
-            </div>
-          )}
-          {showHint && <p className="sub hint">풍경을 누르면 소리가 나요</p>}
-          {editing ? (
-            <>
-              <button type="button" className="btn" onClick={cancel}>
-                취소
-              </button>
-              <button type="button" className="btn btn-primary" onClick={save}>
-                저장
-              </button>
-            </>
-          ) : (
-            <button type="button" className="btn" onClick={startEdit} disabled={assets === null}>
-              편집
+        {editing && (
+          <div className="topbar-right">
+            {master}
+            <button type="button" className="btn" onClick={cancel}>
+              취소
             </button>
-          )}
-        </div>
+            <button type="button" className="btn btn-primary" onClick={save}>
+              저장
+            </button>
+          </div>
+        )}
       </header>
 
       <main className="workspace">
@@ -205,7 +195,7 @@ export default function Studio() {
         </aside>
 
         <div
-          className="stage-area"
+          className={`stage-area${editing ? '' : ' stage-area-view'}`}
           onPointerDown={(e) => {
             if (editing && e.target === e.currentTarget) setSelected(null);
           }}
@@ -225,27 +215,27 @@ export default function Studio() {
               </button>
             </div>
           ) : (
-            <Stage
-              scene={scene}
-              assets={assetMap}
-              editing={editing}
-              selected={selected}
-              onSelect={select}
-              onChangeObject={changeObject}
-              onRemoveObject={removeObject}
-              onTogglePlay={togglePlay}
-            />
-          )}
-          {!scene && !loadFailed && (
-            // 안내 문구의 오른쪽 위에서 시작해 편집 버튼 아래까지 휘어 올라가는 화살표.
-            // 곡선은 화면 크기에 맞춰 늘이고, 화살촉은 찌그러지지 않게 따로 그린다.
-            <div className="guide-arrow" aria-hidden="true">
-              <svg className="guide-curve" viewBox="0 0 200 120" preserveAspectRatio="none">
-                <path d="M2 118 C 80 116, 198 96, 198 4" />
-              </svg>
-              <svg className="guide-head" width="16" height="11" viewBox="0 0 16 11">
-                <path d="M1.5 9.5 L8 1.5 L14.5 9.5" />
-              </svg>
+            <div className="stage-wrap">
+              {/* 보기 화면에서는 편집 버튼과 전체 음량이 풍경 영역의 오른쪽 위에 붙는다. */}
+              {!editing && (
+                <div className="stage-bar">
+                  {master}
+                  {showHint && <p className="sub hint">풍경을 누르면 소리가 나요</p>}
+                  <button type="button" className="btn" onClick={startEdit} disabled={assets === null}>
+                    편집
+                  </button>
+                </div>
+              )}
+              <Stage
+                scene={scene}
+                assets={assetMap}
+                editing={editing}
+                selected={selected}
+                onSelect={select}
+                onChangeObject={changeObject}
+                onRemoveObject={removeObject}
+                onTogglePlay={togglePlay}
+              />
             </div>
           )}
         </div>
@@ -293,7 +283,15 @@ export default function Studio() {
         )}
       </main>
 
-      {!editing && <footer className="credit sub">소리: 국립공원공단 (공공누리 제1유형)</footer>}
     </div>
+
+    {/* 보기 화면에서는 첫 화면 아래에 푸터를 둔다. 스크롤을 내려야 보인다. */}
+    {!editing && (
+      <footer className="credit sub">
+        <p>소리 : 국립공원공단 (공공누리 제1유형)</p>
+        <p>© 2026 자연의 소리 ASMR</p>
+      </footer>
+    )}
+    </>
   );
 }

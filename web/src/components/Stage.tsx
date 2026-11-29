@@ -196,11 +196,13 @@ export default function Stage({ scene, assets, editing, selected, onSelect, onCh
           <svg className="guide-box" aria-hidden="true">
             <rect x="1" y="1" width="100%" height="100%" />
           </svg>
-          <p className="guide-text">
-            편집 버튼을 눌러서
-            <br />
-            ASMR을 조합해보세요
-          </p>
+          {/* 안내 문구는 오른쪽 위에 두고, 바로 위의 편집 버튼을 곧은 화살표로 가리킨다. */}
+          <div className="guide-note">
+            <svg className="guide-arrow" width="16" height="56" viewBox="0 0 16 56" aria-hidden="true">
+              <path d="M8 55 L8 2 M1.5 10 L8 2 L14.5 10" />
+            </svg>
+            <p className="guide-text">편집 버튼을 눌러서 ASMR을 조합해보세요</p>
+          </div>
         </div>
       )}
     </div>
