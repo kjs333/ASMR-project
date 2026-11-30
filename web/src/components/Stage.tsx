@@ -133,7 +133,7 @@ export default function Stage({ scene, assets, editing, selected, onSelect, onCh
         {!bgImage && bgColor && <div className="bg-color" style={{ background: bgColor }} />}
         {objects.map(({ o, asset }) => (
           <div key={o.key} className="obj" style={boxStyle(o, asset)}>
-            <ObjectArt asset={asset} tickKey={o.key} ticker={ticker} voiceKey={o.key} />
+            <ObjectArt asset={asset} tickKey={o.key} ticker={ticker} voiceKey={o.key} flip={o.flip} />
           </div>
         ))}
       </div>

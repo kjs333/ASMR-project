@@ -208,13 +208,17 @@ async function buildStrike(def, dir) {
 const SR = 16000, HOP = 0.02, SKIP_HEAD = 15, SKIP_TAIL = 10;
 const db = (v) => 20 * Math.log10(Math.max(v, 1e-7));
 
+// 원본 폴더 아래를 깊이에 상관없이 뒤진다(쓴 영상은 사용/배경, 사용/오브젝트 에 있다).
 function findSource(num) {
   const hits = [];
-  for (const sub of fs.readdirSync(SRC)) {
-    const d = path.join(SRC, sub);
-    if (!fs.statSync(d).isDirectory()) continue;
-    for (const f of fs.readdirSync(d)) if (f.startsWith(num + '_') && f.endsWith('.mp4')) hits.push(path.join(d, f));
-  }
+  const walk = (d) => {
+    for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name);
+      if (e.isDirectory()) walk(p);
+      else if (e.name.startsWith(num + '_') && e.name.endsWith('.mp4')) hits.push(p);
+    }
+  };
+  walk(SRC);
   if (hits.length !== 1) throw new Error(`${num}: 원본 영상을 찾지 못했거나 여러 개다`);
   return hits[0];
 }
@@ -315,6 +319,9 @@ function measure(file, start, length, pre) {
 
 // 소리 파일의 크기 기준(dB). 범종이 묻히지 않게 2026-11-29 에 둘 다 6dB 낮췄다(전에는 -27, -3).
 const BG_MEAN = -33; // 배경: 평균 크기
+// 배경 소리의 길이(초). 60초 조각은 되풀이되는 것이 들려서 2026-11-30 에 5분으로 늘렸다.
+// 영상이 짧으면 앞(15초)과 뒤(10초)를 뺀 나머지를 모두 쓴다.
+const BG_SECONDS = 300;
 const OBJ_PEAK = -9; // 오브젝트: 가장 큰 순간의 크기. 조각마다 peak 로 따로 정할 수 있다
 
 function renderClip(file, out, start, length, o) {
@@ -331,7 +338,7 @@ function renderClip(file, out, start, length, o) {
   return { gain, size: fs.statSync(out).size, max: m.max, mean: m.mean };
 }
 
-// 배경: 음량이 가장 고른 60초를 고른다(시험 페이지와 같은 방법).
+// 배경: 음량이 가장 고른 구간을 고른다(시험 페이지와 같은 방법).
 function pickBackground(env, length) {
   const n = Math.round(length / HOP), first = Math.round(SKIP_HEAD / HOP), last = env.length - Math.round(SKIP_TAIL / HOP) - n;
   if (last < first) throw new Error('영상이 너무 짧다');
@@ -380,12 +387,13 @@ async function main() {
     if (!analyzeOnly) {
       for (const b of BACKGROUNDS) {
         const file = findSource(b.num), env = envelope(decode(file, 0));
-        const start = pickBackground(env, 60);
+        const length = Math.floor(Math.min(BG_SECONDS, env.length * HOP - SKIP_HEAD - SKIP_TAIL));
+        const start = pickBackground(env, length);
         const dir = path.join(OUT, 'background', b.id);
         fs.mkdirSync(dir, { recursive: true });
-        const r = renderClip(file, path.join(dir, 'sound.mp3'), start, 60, { hp: 0, stereo: true, bitrate: '128k', targetMean: BG_MEAN });
+        const r = renderClip(file, path.join(dir, 'sound.mp3'), start, length, { hp: 0, stereo: true, bitrate: '128k', targetMean: BG_MEAN });
         manifest.backgrounds[b.id] = { ...(manifest.backgrounds[b.id] || {}), id: b.id, name: b.name, source_title: b.name, sound: 'sound.mp3' };
-        console.log(`배경 소리 ${b.id.padEnd(13)} 시작 ${fmt(start, 1)}초 길이 60초 조정 ${fmt(r.gain, 1)}dB ${(r.size / 1024).toFixed(0)}KB`);
+        console.log(`배경 소리 ${b.id.padEnd(13)} 시작 ${fmt(start, 1)}초 길이 ${length}초 조정 ${fmt(r.gain, 1)}dB ${(r.size / 1024).toFixed(0)}KB`);
       }
     }
     for (const o of OBJECTS) {

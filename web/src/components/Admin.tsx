@@ -12,7 +12,7 @@ import './admin.css';
 type Kind = 'background' | 'object';
 
 const LIMIT = {
-  background: { image: 1024 * 1024, sound: 2 * 1024 * 1024 },
+  background: { image: 1024 * 1024, sound: 8 * 1024 * 1024 }, // 소리는 5분 안팎(128kbps 로 4.7MB쯤)
   object: { image: 500 * 1024, sound: 500 * 1024 },
 };
 const ID_RULE = /^[a-z0-9][a-z0-9-]{2,39}$/;
@@ -64,18 +64,22 @@ type FormState = {
   baseHeight: string;
   interval: string;
   jitter: boolean;
+  continuous: boolean;
   frameSeconds: string;
   sortOrder: string;
 };
 
+// 계속 이어지는 오브젝트의 소리는 배경처럼 길어서 배경의 상한을 따른다.
+const soundLimit = (kind: Kind, continuous: boolean) => (kind === 'object' && continuous ? LIMIT.background.sound : LIMIT[kind].sound);
+
 const blankForm = (sortOrder: number): FormState => ({
   kind: 'object', id: '', name: '', sourceTitle: '', sourceUrl: '', images: [], sound: null,
-  baseHeight: '0.15', interval: '5', jitter: false, frameSeconds: '0.15', sortOrder: String(sortOrder),
+  baseHeight: '0.15', interval: '5', jitter: false, continuous: false, frameSeconds: '0.15', sortOrder: String(sortOrder),
 });
 
 const formOf = (a: Asset): FormState => ({
   kind: a.kind, id: a.id, name: a.name, sourceTitle: a.source_title, sourceUrl: a.source_url ?? '', images: [], sound: null,
-  baseHeight: String(a.base_height ?? 0.15), interval: String(a.default_interval ?? 5), jitter: a.jitter,
+  baseHeight: String(a.base_height ?? 0.15), interval: String(a.default_interval ?? 5), jitter: a.jitter, continuous: a.continuous,
   frameSeconds: String(a.frame_seconds), sortOrder: String(a.sort_order),
 });
 
@@ -166,7 +170,8 @@ export default function Admin() {
     if (form.images.length > 8) return '그림은 8장까지 올릴 수 있어요.';
     if (form.sound) {
       if (!/\.mp3$/i.test(form.sound.name)) return '소리는 MP3 파일로 올려 주세요.';
-      if (form.sound.size > LIMIT[kind].sound) return `소리 파일이 너무 커요(${kb(form.sound.size)}, 상한 ${kb(LIMIT[kind].sound)}).`;
+      const limit = soundLimit(kind, form.continuous);
+      if (form.sound.size > limit) return `소리 파일이 너무 커요(${kb(form.sound.size)}, 상한 ${kb(limit)}).`;
     }
     if (kind === 'object') {
       const h = Number(form.baseHeight), iv = Number(form.interval), fs = Number(form.frameSeconds);
@@ -225,6 +230,7 @@ export default function Admin() {
         base_height: kind === 'object' ? Number(form.baseHeight) : null,
         default_interval: kind === 'object' ? Number(form.interval) : null,
         jitter: kind === 'object' ? form.jitter : false,
+        continuous: kind === 'object' ? form.continuous : false,
         frame_seconds: kind === 'object' ? Number(form.frameSeconds) : 0.15,
       };
       if (isNew) {
@@ -400,13 +406,21 @@ export default function Admin() {
               여기서 추가하는 오브젝트는 올린 그림을 차례로 넘기는 방식으로 움직입니다. 당목이나 목탁채처럼 치는 도구가 따로 움직이는 오브젝트는 도구의 자리와 각도를 맞추는 작업이 필요해서 이 화면에서는 추가할 수 없습니다. Claude에게 맡겨 주세요.
             </p>
           )}
+          {kind === 'object' && !editingAsset?.motion && (
+            <label className="admin-check">
+              <input type="checkbox" checked={form.continuous} onChange={(e) => set('continuous', e.target.checked)} />
+              계속 이어지는 소리 (샘물처럼 쉬지 않고 나는 소리이면 켜세요. 배경처럼 끝과 처음을 이어 되풀이하고, 빠르기는 쓰지 않아요)
+            </label>
+          )}
           <label>
             소리 {target !== 'new' && '(바꿀 때만 고르세요)'}
             <input type="file" accept="audio/mpeg,.mp3" onChange={(e) => set('sound', e.target.files?.[0] ?? null)} />
             <span className="sub">
               {kind === 'background'
-                ? '손질을 마친 MP3. 60초 안팎의 반복 구간, 2MB까지.'
-                : '손질을 마친 MP3. 한 번 울리는 조각, 500KB까지.'}
+                ? '손질을 마친 MP3. 5분 안팎의 반복 구간, 8MB까지.'
+                : form.continuous
+                  ? '손질을 마친 MP3. 3~5분의 반복 구간, 8MB까지.'
+                  : '손질을 마친 MP3. 한 번 울리는 조각, 500KB까지.'}
             </span>
           </label>
 
@@ -425,19 +439,23 @@ export default function Admin() {
                 </div>
               </div>
               <div className="admin-row">
-                <label>
-                  빠르기 기본값 (초)
-                  <input type="number" min={0.5} max={30} step={0.1} value={form.interval} onChange={(e) => set('interval', e.target.value)} />
-                </label>
+                {!form.continuous && (
+                  <label>
+                    빠르기 기본값 (초)
+                    <input type="number" min={0.5} max={30} step={0.1} value={form.interval} onChange={(e) => set('interval', e.target.value)} />
+                  </label>
+                )}
                 <label>
                   그림 넘기는 시간 (초)
                   <input type="number" min={0.05} max={2} step={0.01} value={form.frameSeconds} onChange={(e) => set('frameSeconds', e.target.value)} />
                 </label>
               </div>
-              <label className="admin-check">
-                <input type="checkbox" checked={form.jitter} onChange={(e) => set('jitter', e.target.checked)} />
-                간격 흔들기 (새나 개구리처럼 살아 있는 것의 소리이면 켜세요)
-              </label>
+              {!form.continuous && (
+                <label className="admin-check">
+                  <input type="checkbox" checked={form.jitter} onChange={(e) => set('jitter', e.target.checked)} />
+                  간격 흔들기 (새나 개구리처럼 살아 있는 것의 소리이면 켜세요)
+                </label>
+              )}
             </>
           )}
 

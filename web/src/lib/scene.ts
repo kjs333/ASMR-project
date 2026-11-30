@@ -39,6 +39,7 @@ function readObject(v: unknown): SceneObject | null {
     interval: num(o.interval, LIMITS.intervalMin, LIMITS.intervalMax, 5),
     pan: o.pan === true,
     depth: o.depth === true,
+    flip: o.flip === true, // 이 칸이 없던 때에 저장한 풍경은 뒤집지 않은 것으로 읽는다
   };
 }
 
@@ -98,6 +99,7 @@ export function newObject(asset: Asset, index: number): SceneObject {
     interval: clamp(asset.default_interval ?? 5, LIMITS.intervalMin, LIMITS.intervalMax),
     pan: false,
     depth: false,
+    flip: false,
   };
 }
 

@@ -36,13 +36,16 @@ export default function DetailPanel({ scene, assets, selected, onChangeBackgroun
         <h3 className="detail-name">{objectAsset.name}</h3>
         <p className="sub detail-source">{objectAsset.source_title}</p>
         <Slider label="음량" value={object.volume} onChange={(volume) => onChangeObject(object.key, { volume })} />
-        <Slider
-          label="빠르기"
-          value={intervalToSlider(object.interval)}
-          valueText={`${formatSeconds(object.interval)}초 쉬고 울려요`}
-          ends={['느리게', '빠르게']}
-          onChange={(v) => onChangeObject(object.key, { interval: Math.round(sliderToInterval(v) * 10) / 10 })}
-        />
+        {/* 계속 이어지는 오브젝트는 쉬는 시간이 없으므로 빠르기를 보여 주지 않는다. */}
+        {!objectAsset.continuous && (
+          <Slider
+            label="빠르기"
+            value={intervalToSlider(object.interval)}
+            valueText={`${formatSeconds(object.interval)}초 쉬고 울려요`}
+            ends={['느리게', '빠르게']}
+            onChange={(v) => onChangeObject(object.key, { interval: Math.round(sliderToInterval(v) * 10) / 10 })}
+          />
+        )}
         <Switch
           label="위치와 소리의 연결"
           description="놓인 자리에 따라 좌우 귀에 다르게 들려요"
@@ -54,6 +57,12 @@ export default function DetailPanel({ scene, assets, selected, onChangeBackgroun
           description="작게 줄일수록 멀리서 들려요"
           checked={object.depth}
           onChange={(depth) => onChangeObject(object.key, { depth })}
+        />
+        <Switch
+          label="좌우 반전"
+          description="그림을 좌우로 뒤집어요. 소리는 그대로예요"
+          checked={object.flip}
+          onChange={(flip) => onChangeObject(object.key, { flip })}
         />
         <button type="button" className="btn btn-danger detail-remove" onClick={() => onRemoveObject(object.key)}>
           삭제

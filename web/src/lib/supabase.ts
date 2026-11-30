@@ -21,7 +21,7 @@ export function fileUrl(path: string): string {
 }
 
 const COLUMNS =
-  'id, kind, name, source_title, source_url, image_paths, sound_path, base_height, default_interval, jitter, frame_seconds, motion, sort_order, is_published';
+  'id, kind, name, source_title, source_url, image_paths, sound_path, base_height, default_interval, jitter, frame_seconds, continuous, motion, sort_order, is_published';
 
 // 목록을 종류와 순서대로 읽는다. includeHidden 은 관리 화면에서만 쓴다(관리자가 아니면 어차피 공개된 줄만 온다).
 export async function fetchAssets(includeHidden = false): Promise<Asset[]> {

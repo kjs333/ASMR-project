@@ -13,13 +13,14 @@ type Props = {
   tickKey: string;
   ticker: Ticker;
   voiceKey?: string; // 소리 엔진에서 이 오브젝트를 가리키는 값. 없으면 가만히 있는 모습만 보여 준다
+  flip?: boolean; // 참이면 좌우로 뒤집어 그린다. 치는 도구도 함께 뒤집힌다
 };
 
 const smooth = (t: number) => t * t * (3 - 2 * t);
 
 // 오브젝트 한 개의 그림. 높이는 바깥에서 정하고, 폭은 첫 그림의 비율을 따른다.
 // 소리가 울릴 때의 움직임은 리액트를 거치지 않고 그림에 바로 적용한다.
-export default function ObjectArt({ asset, tickKey, ticker, voiceKey }: Props) {
+export default function ObjectArt({ asset, tickKey, ticker, voiceKey, flip }: Props) {
   const frames = useRef<(HTMLImageElement | null)[]>([]);
   const tool = useRef<HTMLDivElement | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
@@ -82,7 +83,7 @@ export default function ObjectArt({ asset, tickKey, ticker, voiceKey }: Props) {
   }, [ticker, tickKey, voiceKey, motion, count, frameSeconds]);
 
   return (
-    <div className="art">
+    <div className="art" style={flip ? { transform: 'scaleX(-1)' } : undefined}>
       <div
         className="art-body"
         ref={body}

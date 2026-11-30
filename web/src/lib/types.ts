@@ -32,6 +32,7 @@ export type Asset = {
   default_interval: number | null;
   jitter: boolean;
   frame_seconds: number;
+  continuous: boolean; // 참이면 쉬는 시간 없이 계속 이어지는 오브젝트. 빠르기는 쓰지 않는다
   motion: StrikeMotion | null;
   sort_order: number;
   is_published: boolean;
@@ -51,6 +52,7 @@ export type SceneObject = {
   interval: number;
   pan: boolean;
   depth: boolean;
+  flip: boolean; // 참이면 그림을 좌우로 뒤집어 보여 준다. 소리는 그대로다
 };
 
 export type Scene = {
